@@ -19,35 +19,34 @@ _SYSTEM_PROMPTS = {
     ),
 }
 
+_ESTILO_POR_HUMOR = {
+    "chistoso": ("😂", "(confianza baja)"),
+    "sarcastico": ("🙄", "(no te hagas ilusiones)"),
+    "dramatico": ("😭", "(entre lagrimas)"),
+}
+
 
 def system_prompt_for(mood: str) -> str:
     return _SYSTEM_PROMPTS.get(mood, _SYSTEM_PROMPTS["chistoso"])
 
 
-def format_reply(d, mood, flg=True):
-    if mood == "chistoso":
-        tmp = d.strip()
-        if len(tmp) > 280:
-            tmp = tmp[:277] + "..."
-        x2 = "😂 " + tmp + "\n\n(Respuesta patrocinada por cheapGPT: barato, pero honesto... a veces)"
-        if flg:
-            x2 = x2 + "\n— Tu asistente de confianza (confianza baja)"
-        return x2
-    elif mood == "sarcastico":
-        tmp = d.strip()
-        if len(tmp) > 280:
-            tmp = tmp[:277] + "..."
-        x2 = "🙄 " + tmp + "\n\n(Respuesta patrocinada por cheapGPT: barato, pero honesto... a veces)"
-        if flg:
-            x2 = x2 + "\n— Tu asistente de confianza (no te hagas ilusiones)"
-        return x2
-    elif mood == "dramatico":
-        tmp = d.strip()
-        if len(tmp) > 280:
-            tmp = tmp[:277] + "..."
-        x2 = "😭 " + tmp + "\n\n(Respuesta patrocinada por cheapGPT: barato, pero honesto... a veces)"
-        if flg:
-            x2 = x2 + "\n— Tu asistente de confianza (entre lagrimas)"
-        return x2
-    else:
+def _recortar(texto: str) -> str:
+    recortado = texto.strip()
+    if len(recortado) > 280:
+        recortado = recortado[:277] + "..."
+    return recortado
+
+
+def format_reply(raw_reply: str, mood: str, include_signature: bool = True) -> str:
+    if mood not in _ESTILO_POR_HUMOR:
         raise ValueError(f"Humor invalido: {mood}")
+
+    emoji, remate = _ESTILO_POR_HUMOR[mood]
+    trimmed = _recortar(raw_reply)
+    reply = (
+        f"{emoji} {trimmed}\n\n"
+        "(Respuesta patrocinada por cheapGPT: barato, pero honesto... a veces)"
+    )
+    if include_signature:
+        reply += f"\n— Tu asistente de confianza {remate}"
+    return reply
