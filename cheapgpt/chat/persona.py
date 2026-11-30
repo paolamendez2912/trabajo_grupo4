@@ -19,27 +19,34 @@ _SYSTEM_PROMPTS = {
     ),
 }
 
-
-def system_prompt_for(mood: str) -> str:
-    return _SYSTEM_PROMPTS.get(mood, _SYSTEM_PROMPTS["chistoso"])
-
-
-_MOOD_STYLE = {
+_ESTILO_POR_HUMOR = {
     "chistoso": ("😂", "(confianza baja)"),
     "sarcastico": ("🙄", "(no te hagas ilusiones)"),
     "dramatico": ("😭", "(entre lagrimas)"),
 }
 
 
-def format_reply(d, mood, flg=True):
-    if mood not in _MOOD_STYLE:
+def system_prompt_for(mood: str) -> str:
+    return _SYSTEM_PROMPTS.get(mood, _SYSTEM_PROMPTS["chistoso"])
+
+
+def _recortar(texto: str) -> str:
+    recortado = texto.strip()
+    if len(recortado) > 280:
+        recortado = recortado[:277] + "..."
+    return recortado
+
+
+def format_reply(raw_reply: str, mood: str, include_signature: bool = True) -> str:
+    if mood not in _ESTILO_POR_HUMOR:
         raise ValueError(f"Humor invalido: {mood}")
 
-    emoji, remate = _MOOD_STYLE[mood]
-    tmp = d.strip()
-    if len(tmp) > 280:
-        tmp = tmp[:277] + "..."
-    x2 = emoji + " " + tmp + "\n\n(Respuesta patrocinada por cheapGPT: barato, pero honesto... a veces)"
-    if flg:
-        x2 = x2 + "\n— Tu asistente de confianza " + remate
-    return x2
+    emoji, remate = _ESTILO_POR_HUMOR[mood]
+    trimmed = _recortar(raw_reply)
+    reply = (
+        f"{emoji} {trimmed}\n\n"
+        "(Respuesta patrocinada por cheapGPT: barato, pero honesto... a veces)"
+    )
+    if include_signature:
+        reply += f"\n— Tu asistente de confianza {remate}"
+    return reply

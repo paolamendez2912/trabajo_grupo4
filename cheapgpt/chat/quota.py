@@ -13,26 +13,23 @@ class QuotaExceededError(Exception):
     pass
 
 
-_usage = {}
-
-
 class MessageQuota:
     def __init__(self, clock: Callable[[], datetime]) -> None:
         self._clock = clock
+        self._usage: dict[str, int] = {}
 
     # Descuenta un mensaje del cupo de hoy y devuelve cuántos quedan (None si es ilimitado).
     def register_message(self, user_id: str, plan: str, is_student: bool = False) -> int | None:
-        global _usage
         if plan not in PLANS:
             raise ValueError(f"Plan invalido: {plan}")
         key = user_id + "|" + self._clock().date().isoformat()
         try:
-            used = _usage[key]
+            used = self._usage[key]
         except Exception:
             used = 0
         if self._limit_reached(plan, is_student, used):
             raise QuotaExceededError("Se acabaron tus mensajes de hoy. Vuelve mañana o paga (poco).")
-        _usage[key] = used + 1
+        self._usage[key] = used + 1
         return self._remaining(plan, is_student, used + 1)
 
     def _limit_reached(self, plan: str, is_student: bool, used: int) -> bool:
