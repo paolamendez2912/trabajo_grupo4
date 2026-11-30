@@ -19,35 +19,34 @@ _SYSTEM_PROMPTS = {
     ),
 }
 
+_ESTILO_POR_HUMOR = {
+    "chistoso": ("😂", "(confianza baja)"),
+    "sarcastico": ("🙄", "(no te hagas ilusiones)"),
+    "dramatico": ("😭", "(entre lagrimas)"),
+}
+
 
 def system_prompt_for(mood: str) -> str:
     return _SYSTEM_PROMPTS.get(mood, _SYSTEM_PROMPTS["chistoso"])
 
 
-def format_reply(raw_reply, mood, include_signature=True):
-    if mood == "chistoso":
-        trimmed = raw_reply.strip()
-        if len(trimmed) > 280:
-            trimmed = trimmed[:277] + "..."
-        reply = "😂 " + trimmed + "\n\n(Respuesta patrocinada por cheapGPT: barato, pero honesto... a veces)"
-        if include_signature:
-            reply = reply + "\n— Tu asistente de confianza (confianza baja)"
-        return reply
-    elif mood == "sarcastico":
-        trimmed = raw_reply.strip()
-        if len(trimmed) > 280:
-            trimmed = trimmed[:277] + "..."
-        reply = "🙄 " + trimmed + "\n\n(Respuesta patrocinada por cheapGPT: barato, pero honesto... a veces)"
-        if include_signature:
-            reply = reply + "\n— Tu asistente de confianza (no te hagas ilusiones)"
-        return reply
-    elif mood == "dramatico":
-        trimmed = raw_reply.strip()
-        if len(trimmed) > 280:
-            trimmed = trimmed[:277] + "..."
-        reply = "😭 " + trimmed + "\n\n(Respuesta patrocinada por cheapGPT: barato, pero honesto... a veces)"
-        if include_signature:
-            reply = reply + "\n— Tu asistente de confianza (entre lagrimas)"
-        return reply
-    else:
+def _recortar(texto: str) -> str:
+    recortado = texto.strip()
+    if len(recortado) > 280:
+        recortado = recortado[:277] + "..."
+    return recortado
+
+
+def format_reply(raw_reply: str, mood: str, include_signature: bool = True) -> str:
+    if mood not in _ESTILO_POR_HUMOR:
         raise ValueError(f"Humor invalido: {mood}")
+
+    emoji, remate = _ESTILO_POR_HUMOR[mood]
+    trimmed = _recortar(raw_reply)
+    reply = (
+        f"{emoji} {trimmed}\n\n"
+        "(Respuesta patrocinada por cheapGPT: barato, pero honesto... a veces)"
+    )
+    if include_signature:
+        reply += f"\n— Tu asistente de confianza {remate}"
+    return reply
